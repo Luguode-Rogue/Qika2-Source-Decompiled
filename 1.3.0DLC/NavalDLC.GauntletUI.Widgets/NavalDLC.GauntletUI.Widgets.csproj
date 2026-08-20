@@ -57,27 +57,27 @@
     <Compile Include="Widgets\ShipHealthWidget.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\netstandard\netstandard.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\netstandard\netstandard.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e995}</Project>
       <Name>netstandard</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.GauntletUI.ExtraWidgets\TaleWorlds.GauntletUI.ExtraWidgets.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.GauntletUI.ExtraWidgets\TaleWorlds.GauntletUI.ExtraWidgets.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9a9}</Project>
       <Name>TaleWorlds.GauntletUI.ExtraWidgets</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.GauntletUI\TaleWorlds.GauntletUI.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.GauntletUI\TaleWorlds.GauntletUI.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9a8}</Project>
       <Name>TaleWorlds.GauntletUI</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.InputSystem\TaleWorlds.InputSystem.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.InputSystem\TaleWorlds.InputSystem.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ab}</Project>
       <Name>TaleWorlds.InputSystem</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.Library\TaleWorlds.Library.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.Library\TaleWorlds.Library.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ac}</Project>
       <Name>TaleWorlds.Library</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.TwoDimension\TaleWorlds.TwoDimension.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.TwoDimension\TaleWorlds.TwoDimension.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9c6}</Project>
       <Name>TaleWorlds.TwoDimension</Name>
     </ProjectReference>

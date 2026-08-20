@@ -425,63 +425,63 @@
     <Compile Include="VirtualFolders.cs" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\netstandard\netstandard.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\netstandard\netstandard.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e995}</Project>
       <Name>netstandard</Name>
     </ProjectReference>
-    <ProjectReference Include="..\SandBox\SandBox.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\SandBox\SandBox.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9dd}</Project>
       <Name>SandBox</Name>
     </ProjectReference>
-    <ProjectReference Include="..\StoryMode\StoryMode.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\StoryMode\StoryMode.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9e3}</Project>
       <Name>StoryMode</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.CampaignSystem\TaleWorlds.CampaignSystem.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.CampaignSystem\TaleWorlds.CampaignSystem.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e998}</Project>
       <Name>TaleWorlds.CampaignSystem</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.Core\TaleWorlds.Core.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.Core\TaleWorlds.Core.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e99a}</Project>
       <Name>TaleWorlds.Core</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.DotNet\TaleWorlds.DotNet.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.DotNet\TaleWorlds.DotNet.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9a2}</Project>
       <Name>TaleWorlds.DotNet</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.Engine\TaleWorlds.Engine.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.Engine\TaleWorlds.Engine.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9a4}</Project>
       <Name>TaleWorlds.Engine</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.InputSystem\TaleWorlds.InputSystem.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.InputSystem\TaleWorlds.InputSystem.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ab}</Project>
       <Name>TaleWorlds.InputSystem</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.Library\TaleWorlds.Library.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.Library\TaleWorlds.Library.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ac}</Project>
       <Name>TaleWorlds.Library</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.LinQuick\TaleWorlds.LinQuick.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.LinQuick\TaleWorlds.LinQuick.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ad}</Project>
       <Name>TaleWorlds.LinQuick</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.Localization\TaleWorlds.Localization.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.Localization\TaleWorlds.Localization.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ae}</Project>
       <Name>TaleWorlds.Localization</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.ModuleManager\TaleWorlds.ModuleManager.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.ModuleManager\TaleWorlds.ModuleManager.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9af}</Project>
       <Name>TaleWorlds.ModuleManager</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.MountAndBlade\TaleWorlds.MountAndBlade.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.MountAndBlade\TaleWorlds.MountAndBlade.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9b2}</Project>
       <Name>TaleWorlds.MountAndBlade</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.ObjectSystem\TaleWorlds.ObjectSystem.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.ObjectSystem\TaleWorlds.ObjectSystem.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9bb}</Project>
       <Name>TaleWorlds.ObjectSystem</Name>
     </ProjectReference>
-    <ProjectReference Include="..\TaleWorlds.SaveSystem\TaleWorlds.SaveSystem.csproj">
+    <ProjectReference Include="..\..\1.5.0原版\TaleWorlds.SaveSystem\TaleWorlds.SaveSystem.csproj">
       <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9c2}</Project>
       <Name>TaleWorlds.SaveSystem</Name>
     </ProjectReference>
