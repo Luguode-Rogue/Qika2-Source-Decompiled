@@ -1,0 +1,827 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using TaleWorlds.Core;
+using TaleWorlds.DotNet;
+using TaleWorlds.Engine;
+using TaleWorlds.Library;
+
+namespace TaleWorlds.MountAndBlade
+{
+	// Token: 0x02000166 RID: 358
+	public class StrategicArea : MissionObject, IDetachment
+	{
+		// Token: 0x170003FB RID: 1019
+		// (get) Token: 0x0600128E RID: 4750 RVA: 0x0003ACC7 File Offset: 0x00038EC7
+		public bool IsLoose
+		{
+			get
+			{
+				return true;
+			}
+		}
+
+		// Token: 0x170003FC RID: 1020
+		// (get) Token: 0x0600128F RID: 4751 RVA: 0x0003ACCA File Offset: 0x00038ECA
+		public MBReadOnlyList<Formation> UserFormations
+		{
+			get
+			{
+				return this._userFormations;
+			}
+		}
+
+		// Token: 0x170003FD RID: 1021
+		// (get) Token: 0x06001290 RID: 4752 RVA: 0x0003ACD2 File Offset: 0x00038ED2
+		public float DistanceToCheck
+		{
+			get
+			{
+				return this._distanceToCheck;
+			}
+		}
+
+		// Token: 0x170003FE RID: 1022
+		// (get) Token: 0x06001291 RID: 4753 RVA: 0x0003ACDA File Offset: 0x00038EDA
+		public bool IgnoreHeight
+		{
+			get
+			{
+				return this._ignoreHeight;
+			}
+		}
+
+		// Token: 0x170003FF RID: 1023
+		// (get) Token: 0x06001292 RID: 4754 RVA: 0x0003ACE2 File Offset: 0x00038EE2
+		// (set) Token: 0x06001293 RID: 4755 RVA: 0x0003ACEC File Offset: 0x00038EEC
+		public bool IsActive
+		{
+			get
+			{
+				return this._isActive;
+			}
+			set
+			{
+				if (value != this._isActive)
+				{
+					List<Team> list = (from t in Mission.Current.Teams
+					where this.IsUsableBy(t.Side)
+					select t).ToList<Team>();
+					this._isActive = value;
+					foreach (Team team in list)
+					{
+						if (team.TeamAI != null)
+						{
+							if (this._isActive)
+							{
+								team.TeamAI.AddStrategicArea(this);
+							}
+							else
+							{
+								team.TeamAI.RemoveStrategicArea(this);
+							}
+						}
+					}
+				}
+			}
+		}
+
+		// Token: 0x06001294 RID: 4756 RVA: 0x0003AD8C File Offset: 0x00038F8C
+		protected internal override void OnInit()
+		{
+			base.OnInit();
+			this._agents = new List<Agent>();
+			this._userFormations = new MBList<Formation>();
+			this._unitSpacing = ArrangementOrder.GetUnitSpacingOf(ArrangementOrder.ArrangementOrderEnum.Line);
+			this._capacity = this.CalculateCapacity();
+			this._simulationFormations = new Dictionary<Formation, Formation>();
+			this._isActive = true;
+			for (int i = 0; i < 5; i++)
+			{
+				this._strategicAreaSidesScoreTally[i] = new StrategicArea.StrategicAreaMutableTuple(0, 0);
+			}
+		}
+
+		// Token: 0x06001295 RID: 4757 RVA: 0x0003ADFA File Offset: 0x00038FFA
+		private int CalculateCapacity()
+		{
+			return MathF.Max(1, MathF.Floor(MathF.Max(1f, this._width)) * MathF.Floor(MathF.Max(1f, this._depth)));
+		}
+
+		// Token: 0x06001296 RID: 4758 RVA: 0x0003AE2D File Offset: 0x0003902D
+		public Vec3 GetGroundPosition()
+		{
+			this.CacheGlobalWorldFrame();
+			return this._cachedGlobalWorldFrame.Origin.GetGroundVec3();
+		}
+
+		// Token: 0x06001297 RID: 4759 RVA: 0x0003AE48 File Offset: 0x00039048
+		public void DetermineAssociatedDestructibleComponents(IEnumerable<DestructableComponent> destructibleComponents)
+		{
+			this._nearbyDestructibleObjects = new List<DestructableComponent>();
+			foreach (DestructableComponent destructableComponent in destructibleComponents)
+			{
+				destructableComponent.GameEntity.GetGlobalFrame();
+				Vec3 v;
+				Vec3 v2;
+				destructableComponent.GameEntity.GetPhysicsMinMax(true, out v, out v2, false);
+				if (((v2 + v) * 0.5f).DistanceSquared(base.GameEntity.GlobalPosition) <= 9f)
+				{
+					this._nearbyDestructibleObjects.Add(destructableComponent);
+				}
+			}
+			foreach (DestructableComponent destructableComponent2 in this._nearbyDestructibleObjects)
+			{
+				destructableComponent2.OnDestroyed += new DestructableComponent.OnHitTakenAndDestroyedDelegate(this.OnCoveringDestructibleObjectDestroyed);
+			}
+		}
+
+		// Token: 0x06001298 RID: 4760 RVA: 0x0003AF40 File Offset: 0x00039140
+		public void OnParentGameEntityVisibilityChanged(bool isVisible)
+		{
+			this.IsActive = isVisible;
+		}
+
+		// Token: 0x06001299 RID: 4761 RVA: 0x0003AF49 File Offset: 0x00039149
+		private void OnCoveringDestructibleObjectDestroyed(DestructableComponent destroyedComponent, Agent destroyerAgent, in MissionWeapon weapon, ScriptComponentBehavior attackerScriptComponentBehavior, int inflictedDamage)
+		{
+			this.IsActive = false;
+		}
+
+		// Token: 0x0600129A RID: 4762 RVA: 0x0003AF54 File Offset: 0x00039154
+		protected override void OnRemoved(int removeReason)
+		{
+			base.OnRemoved(removeReason);
+			foreach (DestructableComponent destructableComponent in this._nearbyDestructibleObjects)
+			{
+				destructableComponent.OnDestroyed -= new DestructableComponent.OnHitTakenAndDestroyedDelegate(this.OnCoveringDestructibleObjectDestroyed);
+			}
+		}
+
+		// Token: 0x0600129B RID: 4763 RVA: 0x0003AFB8 File Offset: 0x000391B8
+		public void InitializeAutogenerated(float width, int capacity, BattleSideEnum side)
+		{
+			this._width = width;
+			this._capacity = capacity;
+			this._side = side;
+		}
+
+		// Token: 0x0600129C RID: 4764 RVA: 0x0003AFCF File Offset: 0x000391CF
+		public void AddAgent(Agent agent, int slotIndex = -1, Agent.AIScriptedFrameFlags customFlags = Agent.AIScriptedFrameFlags.None)
+		{
+			this._agents.Add(agent);
+			if (this._capacity == 1)
+			{
+				this.CacheGlobalWorldFrame();
+			}
+			agent.SetPreciseRangedAimingEnabled(true);
+		}
+
+		// Token: 0x0600129D RID: 4765 RVA: 0x0003AFF3 File Offset: 0x000391F3
+		public void AddAgentAtSlotIndex(Agent agent, int slotIndex = -1)
+		{
+			this.AddAgent(agent, slotIndex, Agent.AIScriptedFrameFlags.None);
+			Formation formation = agent.Formation;
+			if (formation != null)
+			{
+				formation.DetachUnit(agent, true);
+			}
+			agent.Detachment = this;
+			agent.SetDetachmentWeight(1f);
+		}
+
+		// Token: 0x0600129E RID: 4766 RVA: 0x0003B023 File Offset: 0x00039223
+		void IDetachment.FormationStartUsing(Formation formation)
+		{
+			this._userFormations.Add(formation);
+		}
+
+		// Token: 0x0600129F RID: 4767 RVA: 0x0003B031 File Offset: 0x00039231
+		void IDetachment.FormationStopUsing(Formation formation)
+		{
+			this._userFormations.Remove(formation);
+		}
+
+		// Token: 0x060012A0 RID: 4768 RVA: 0x0003B040 File Offset: 0x00039240
+		public bool IsUsedByFormation(Formation formation)
+		{
+			return this._userFormations.Contains(formation);
+		}
+
+		// Token: 0x060012A1 RID: 4769 RVA: 0x0003B04E File Offset: 0x0003924E
+		Agent IDetachment.GetMovingAgentAtSlotIndex(int slotIndex)
+		{
+			return null;
+		}
+
+		// Token: 0x060012A2 RID: 4770 RVA: 0x0003B054 File Offset: 0x00039254
+		void IDetachment.GetSlotIndexWeightTuples(List<ValueTuple<int, float>> slotIndexWeightTuples)
+		{
+			for (int i = this._agents.Count; i < this._capacity; i++)
+			{
+				slotIndexWeightTuples.Add(new ValueTuple<int, float>(i, StrategicArea.CalculateWeight(this._capacity, i)));
+			}
+		}
+
+		// Token: 0x060012A3 RID: 4771 RVA: 0x0003B094 File Offset: 0x00039294
+		bool IDetachment.IsSlotAtIndexAvailableForAgent(int slotIndex, Agent agent)
+		{
+			return agent.CanBeAssignedForScriptedMovement() && slotIndex < this._capacity && slotIndex >= this._agents.Count && this.IsAgentEligible(agent) && !this.IsAgentOnInconvenientNavmesh(agent);
+		}
+
+		// Token: 0x060012A4 RID: 4772 RVA: 0x0003B0CC File Offset: 0x000392CC
+		private bool IsAgentOnInconvenientNavmesh(Agent agent)
+		{
+			if (Mission.Current.MissionTeamAIType != Mission.MissionTeamAITypeEnum.Siege)
+			{
+				return false;
+			}
+			int currentNavigationFaceId = agent.GetCurrentNavigationFaceId();
+			TeamAISiegeComponent teamAISiegeComponent;
+			if ((teamAISiegeComponent = (agent.Team.TeamAI as TeamAISiegeComponent)) != null)
+			{
+				if (teamAISiegeComponent is TeamAISiegeAttacker && currentNavigationFaceId % 10 == 1)
+				{
+					return true;
+				}
+				if (teamAISiegeComponent is TeamAISiegeDefender && currentNavigationFaceId % 10 != 1)
+				{
+					return true;
+				}
+				foreach (int num in teamAISiegeComponent.DifficultNavmeshIDs)
+				{
+					if (currentNavigationFaceId == num)
+					{
+						return true;
+					}
+				}
+				return false;
+			}
+			return false;
+		}
+
+		// Token: 0x060012A5 RID: 4773 RVA: 0x0003B174 File Offset: 0x00039374
+		public bool IsAgentEligible(Agent agent)
+		{
+			return agent.IsRangedCached;
+		}
+
+		// Token: 0x060012A6 RID: 4774 RVA: 0x0003B17C File Offset: 0x0003937C
+		void IDetachment.UnmarkDetachment()
+		{
+		}
+
+		// Token: 0x060012A7 RID: 4775 RVA: 0x0003B17E File Offset: 0x0003937E
+		bool IDetachment.IsDetachmentRecentlyEvaluated()
+		{
+			return false;
+		}
+
+		// Token: 0x060012A8 RID: 4776 RVA: 0x0003B181 File Offset: 0x00039381
+		void IDetachment.MarkSlotAtIndex(int slotIndex)
+		{
+			Debug.FailedAssert("This should never have been called because this detachment does not seek to replace moving agents.", "C:\\BuildAgent\\work\\mb3\\Source\\Bannerlord\\TaleWorlds.MountAndBlade\\AI\\StrategicArea.cs", "MarkSlotAtIndex", 330);
+		}
+
+		// Token: 0x060012A9 RID: 4777 RVA: 0x0003B19C File Offset: 0x0003939C
+		bool IDetachment.IsAgentUsingOrInterested(Agent agent)
+		{
+			return this._agents.Contains(agent);
+		}
+
+		// Token: 0x060012AA RID: 4778 RVA: 0x0003B1AC File Offset: 0x000393AC
+		void IDetachment.OnFormationLeave(Formation formation)
+		{
+			for (int i = this._agents.Count - 1; i >= 0; i--)
+			{
+				Agent agent = this._agents[i];
+				if (agent.Formation == formation && !agent.IsPlayerControlled)
+				{
+					((IDetachment)this).RemoveAgent(agent);
+					formation.AttachUnit(agent);
+				}
+			}
+		}
+
+		// Token: 0x060012AB RID: 4779 RVA: 0x0003B1FD File Offset: 0x000393FD
+		public bool IsStandingPointAvailableForAgent(Agent agent)
+		{
+			return this._agents.Count < this._capacity;
+		}
+
+		// Token: 0x060012AC RID: 4780 RVA: 0x0003B214 File Offset: 0x00039414
+		private void CacheGlobalWorldFrame()
+		{
+			WeakGameEntity gameEntity = base.GameEntity;
+			MatrixFrame globalFrame = gameEntity.GetGlobalFrame();
+			if (!globalFrame.rotation.NearlyEquals(this._cachedGlobalScaledRotation, 1E-05f) || !globalFrame.origin.AsVec2.NearlyEquals(this._cachedGlobalWorldFrame.Origin.AsVec2, 1E-05f))
+			{
+				this._cachedGlobalScaledRotation = globalFrame.rotation;
+				this._cachedGlobalWorldFrame = new WorldFrame(globalFrame.rotation, new WorldPosition(gameEntity.Scene, globalFrame.origin));
+				this._cachedGlobalWorldFrame.Rotation.OrthonormalizeAccordingToForwardAndKeepUpAsZAxis();
+			}
+		}
+
+		// Token: 0x060012AD RID: 4781 RVA: 0x0003B2B4 File Offset: 0x000394B4
+		private WorldFrame GetShimmiedGlobalWorldFrameMT()
+		{
+			this.CacheGlobalWorldFrame();
+			if (this._shimmyLocalPosition.IsNonZero)
+			{
+				WorldPosition origin = this._cachedGlobalWorldFrame.Origin;
+				origin.SetVec2MT(this._cachedGlobalWorldFrame.ToGroundMatrixFrameMT().TransformToParent(this._shimmyLocalPosition).AsVec2);
+				return new WorldFrame(this._cachedGlobalWorldFrame.Rotation, origin);
+			}
+			return this._cachedGlobalWorldFrame;
+		}
+
+		// Token: 0x060012AE RID: 4782 RVA: 0x0003B320 File Offset: 0x00039520
+		public List<float> GetTemplateCostsOfAgent(Agent candidate, List<float> oldValue)
+		{
+			WorldPosition worldPosition = candidate.GetWorldPosition();
+			this.CacheGlobalWorldFrame();
+			float num = candidate.Mission.Scene.DoesPathExistBetweenPositions(worldPosition, this._cachedGlobalWorldFrame.Origin) ? worldPosition.GetNavMeshVec3().DistanceSquared(this._cachedGlobalWorldFrame.Origin.GetNavMeshVec3()) : float.MaxValue;
+			num *= MissionGameModels.Current.AgentStatCalculateModel.GetDetachmentCostMultiplierOfAgent(candidate, this);
+			List<float> list = oldValue ?? new List<float>(this._capacity);
+			list.Clear();
+			for (int i = 0; i < this._capacity; i++)
+			{
+				list.Add(num);
+			}
+			return list;
+		}
+
+		// Token: 0x060012AF RID: 4783 RVA: 0x0003B3C7 File Offset: 0x000395C7
+		float IDetachment.GetExactCostOfAgentAtSlot(Agent candidate, int slotIndex)
+		{
+			Debug.FailedAssert("This should never have been called because this detachment does not seek to replace moving agents.", "C:\\BuildAgent\\work\\mb3\\Source\\Bannerlord\\TaleWorlds.MountAndBlade\\AI\\StrategicArea.cs", "GetExactCostOfAgentAtSlot", 408);
+			return 0f;
+		}
+
+		// Token: 0x060012B0 RID: 4784 RVA: 0x0003B3E8 File Offset: 0x000395E8
+		public float GetTemplateWeightOfAgent(Agent candidate)
+		{
+			WorldPosition worldPosition = candidate.GetWorldPosition();
+			this.CacheGlobalWorldFrame();
+			WorldPosition origin = this._cachedGlobalWorldFrame.Origin;
+			if (!candidate.Mission.Scene.DoesPathExistBetweenPositions(worldPosition, origin))
+			{
+				return float.MaxValue;
+			}
+			return worldPosition.GetNavMeshVec3().DistanceSquared(origin.GetNavMeshVec3());
+		}
+
+		// Token: 0x060012B1 RID: 4785 RVA: 0x0003B440 File Offset: 0x00039640
+		public float? GetWeightOfAgentAtNextSlot(List<Agent> newAgents, out Agent match)
+		{
+			float? weightOfNextSlot = this.GetWeightOfNextSlot(newAgents[0].Team.Side);
+			if (this._agents.Count < this._capacity)
+			{
+				Vec3 position = base.GameEntity.GlobalPosition;
+				match = newAgents.MinBy((Agent a) => a.Position.DistanceSquared(position));
+				return weightOfNextSlot;
+			}
+			match = null;
+			return null;
+		}
+
+		// Token: 0x060012B2 RID: 4786 RVA: 0x0003B4B4 File Offset: 0x000396B4
+		public float? GetWeightOfAgentAtNextSlot(List<ValueTuple<Agent, float>> agentTemplateScores, out Agent match)
+		{
+			float? weight = this.GetWeightOfNextSlot(agentTemplateScores[0].Item1.Team.Side);
+			if (this._agents.Count < this._capacity)
+			{
+				IEnumerable<ValueTuple<Agent, float>> source = agentTemplateScores.Where(delegate(ValueTuple<Agent, float> a)
+				{
+					Agent item = a.Item1;
+					if (item.IsDetachedFromFormation)
+					{
+						float detachmentWeight = item.DetachmentWeight;
+						float? num = weight * 0.4f;
+						return detachmentWeight < num.GetValueOrDefault() & num != null;
+					}
+					return true;
+				});
+				if (source.Any<ValueTuple<Agent, float>>())
+				{
+					match = source.MinBy((ValueTuple<Agent, float> a) => a.Item2).Item1;
+					return weight;
+				}
+			}
+			match = null;
+			return null;
+		}
+
+		// Token: 0x060012B3 RID: 4787 RVA: 0x0003B558 File Offset: 0x00039758
+		public float? GetWeightOfAgentAtOccupiedSlot(Agent detachedAgent, List<Agent> newAgents, out Agent match)
+		{
+			float weightOfOccupiedSlot = this.GetWeightOfOccupiedSlot(detachedAgent);
+			Vec3 position = base.GameEntity.GlobalPosition;
+			match = newAgents.MinBy((Agent a) => a.Position.DistanceSquared(position));
+			return new float?(weightOfOccupiedSlot * 0.5f);
+		}
+
+		// Token: 0x060012B4 RID: 4788 RVA: 0x0003B5A5 File Offset: 0x000397A5
+		public void RemoveAgent(Agent agent)
+		{
+			this._agents.Remove(agent);
+			agent.SetPreciseRangedAimingEnabled(false);
+		}
+
+		// Token: 0x060012B5 RID: 4789 RVA: 0x0003B5BB File Offset: 0x000397BB
+		public int GetNumberOfUsableSlots()
+		{
+			return this._capacity;
+		}
+
+		// Token: 0x060012B6 RID: 4790 RVA: 0x0003B5C3 File Offset: 0x000397C3
+		private Formation GetSimulationFormation(Formation formation)
+		{
+			if (!this._simulationFormations.ContainsKey(formation))
+			{
+				this._simulationFormations[formation] = new Formation(null, -1);
+			}
+			return this._simulationFormations[formation];
+		}
+
+		// Token: 0x060012B7 RID: 4791 RVA: 0x0003B5F4 File Offset: 0x000397F4
+		protected internal override bool OnCheckForProblems()
+		{
+			bool result = base.OnCheckForProblems();
+			if (base.GameEntity.IsVisibleIncludeParents() && this.CalculateCapacity() == 1)
+			{
+				MatrixFrame globalFrame = base.GameEntity.GetGlobalFrame();
+				WorldFrame worldFrame = new WorldFrame(globalFrame.rotation, new WorldPosition(base.Scene, globalFrame.origin));
+				if (worldFrame.Origin.GetNavMesh() == UIntPtr.Zero)
+				{
+					uint upgradeLevelMaskCumulative = (uint)base.GameEntity.GetUpgradeLevelMaskCumulative();
+					int upgradeLevelCount = base.Scene.GetUpgradeLevelCount();
+					string text = "";
+					for (int i = 0; i < upgradeLevelCount; i++)
+					{
+						if (((ulong)upgradeLevelMaskCumulative & (ulong)(1L << (i & 31))) != 0UL)
+						{
+							text = text + base.Scene.GetUpgradeLevelNameOfIndex(i) + ",";
+						}
+					}
+					MBEditor.AddEntityWarning(base.GameEntity, string.Concat(new object[]
+					{
+						"Strategic archer position at position at X=",
+						globalFrame.origin.X,
+						" Y=",
+						globalFrame.origin.Y,
+						" Z=",
+						globalFrame.origin.Z,
+						"doesn't yield a viable frame. It may be in the air, underground or off the navmesh, please check. Scene: ",
+						base.Scene.GetName(),
+						"Upgrade Mask: ",
+						upgradeLevelMaskCumulative,
+						", Upgrade Level Names: ",
+						text
+					}));
+					result = true;
+				}
+			}
+			return result;
+		}
+
+		// Token: 0x060012B8 RID: 4792 RVA: 0x0003B774 File Offset: 0x00039974
+		public WorldFrame? GetAgentFrame(Agent agent)
+		{
+			if (this._capacity <= 1)
+			{
+				float currentTime = Mission.Current.CurrentTime;
+				StrategicArea.ShimmyDirection shimmyDirection = this._shimmyDirection;
+				int num = 0;
+				StrategicArea.StrategicAreaMutableTuple[] strategicAreaSidesScoreTally = this._strategicAreaSidesScoreTally;
+				for (int i = 0; i < strategicAreaSidesScoreTally.Length; i++)
+				{
+					if (strategicAreaSidesScoreTally[i] != null)
+					{
+						num++;
+					}
+				}
+				bool flag = num > 1;
+				if (flag && this._lastShootTime < agent.LastRangedHitTime)
+				{
+					this._lastShootTime = agent.LastRangedHitTime;
+					StrategicArea.StrategicAreaMutableTuple strategicAreaMutableTuple = this._strategicAreaSidesScoreTally[(int)this._shimmyDirection];
+					if (strategicAreaMutableTuple != null)
+					{
+						strategicAreaMutableTuple.RangedHitScoredCount++;
+					}
+					else
+					{
+						this._strategicAreaSidesScoreTally[(int)this._shimmyDirection] = new StrategicArea.StrategicAreaMutableTuple(0, 1);
+					}
+				}
+				bool flag2 = false;
+				if (flag && this._lastShimmyTime < agent.LastRecievedRangedHitTime)
+				{
+					StrategicArea.StrategicAreaMutableTuple strategicAreaMutableTuple2 = this._strategicAreaSidesScoreTally[(int)this._shimmyDirection];
+					if (strategicAreaMutableTuple2 != null)
+					{
+						strategicAreaMutableTuple2.RangedHitReceivedCount++;
+					}
+					else
+					{
+						this._strategicAreaSidesScoreTally[(int)this._shimmyDirection] = new StrategicArea.StrategicAreaMutableTuple(1, 0);
+					}
+					flag2 = true;
+				}
+				bool flag3 = false;
+				if (flag && !flag2 && currentTime - MathF.Max(agent.LastRangedHitTime, this._lastShimmyTime) > 8f)
+				{
+					StrategicArea.StrategicAreaMutableTuple strategicAreaMutableTuple3 = this._strategicAreaSidesScoreTally[(int)this._shimmyDirection];
+					if (strategicAreaMutableTuple3 != null)
+					{
+						strategicAreaMutableTuple3.RangedHitScoredCount--;
+					}
+					else
+					{
+						this._strategicAreaSidesScoreTally[(int)this._shimmyDirection] = new StrategicArea.StrategicAreaMutableTuple(0, -1);
+					}
+					flag3 = true;
+				}
+				if (flag2 || flag3)
+				{
+					int num2 = int.MinValue;
+					int num3 = 0;
+					for (int j = 0; j < 5; j++)
+					{
+						if (j != (int)this._shimmyDirection && this._strategicAreaSidesScoreTally[j] != null)
+						{
+							int num4 = this._strategicAreaSidesScoreTally[j].RangedHitScoredCount - this._strategicAreaSidesScoreTally[j].RangedHitReceivedCount;
+							if (num4 > num2)
+							{
+								num2 = num4;
+								num3 = 1;
+							}
+							else if (num4 == num2)
+							{
+								num3++;
+							}
+						}
+					}
+					int num5 = MBRandom.RandomInt(num3 - 1);
+					for (int k = 0; k < 5; k++)
+					{
+						if (k != (int)this._shimmyDirection && this._strategicAreaSidesScoreTally[k] != null && this._strategicAreaSidesScoreTally[k].RangedHitScoredCount - this._strategicAreaSidesScoreTally[k].RangedHitReceivedCount == num2 && --num5 < 0)
+						{
+							shimmyDirection = (StrategicArea.ShimmyDirection)k;
+						}
+					}
+					this._doesFrameNeedUpdate = true;
+				}
+				if (!this._disableShimmy && this._doesFrameNeedUpdate)
+				{
+					this.CacheGlobalWorldFrame();
+					Vec2 vec = this._cachedGlobalWorldFrame.Rotation.f.AsVec2.Normalized();
+					Vec2 v;
+					switch (shimmyDirection)
+					{
+					case StrategicArea.ShimmyDirection.Center:
+						v = Vec2.Zero;
+						break;
+					case StrategicArea.ShimmyDirection.Left:
+						v = vec.RightVec();
+						break;
+					case StrategicArea.ShimmyDirection.Forward:
+						v = vec;
+						break;
+					case StrategicArea.ShimmyDirection.Right:
+						v = vec.LeftVec();
+						break;
+					case StrategicArea.ShimmyDirection.Back:
+						v = -vec;
+						break;
+					default:
+						v = Vec2.Zero;
+						break;
+					}
+					int num6 = 8;
+					bool flag4 = false;
+					this._cachedGlobalWorldFrame.Origin.GetGroundZMT();
+					WorldPosition origin = this._cachedGlobalWorldFrame.Origin;
+					while (num6-- > 0)
+					{
+						origin.SetVec2(origin.AsVec2 + (0.6f + 0.05f * (float)num6) * v);
+						if (origin.GetNavMeshMT() != UIntPtr.Zero && MathF.Abs(this._cachedGlobalWorldFrame.Origin.GetGroundZMT() - origin.GetGroundZMT()) <= agent.Monster.BodyCapsuleRadius * 1.2f && !Mission.Current.IsPositionOnAnyBlockerNavMeshFace(origin.GetGroundVec3MT()))
+						{
+							flag4 = true;
+							break;
+						}
+						origin = this._cachedGlobalWorldFrame.Origin;
+					}
+					this._doesFrameNeedUpdate = false;
+					if (!flag4)
+					{
+						this._strategicAreaSidesScoreTally[(int)shimmyDirection] = null;
+					}
+					else
+					{
+						this._shimmyDirection = shimmyDirection;
+						this._lastShimmyTime = currentTime;
+						MatrixFrame matrixFrame = this._cachedGlobalWorldFrame.ToGroundMatrixFrameMT();
+						Vec3 groundVec3MT = origin.GetGroundVec3MT();
+						this._shimmyLocalPosition = matrixFrame.TransformToLocal(groundVec3MT);
+					}
+				}
+				return new WorldFrame?(this.GetShimmiedGlobalWorldFrameMT());
+			}
+			int num7 = this._agents.IndexOf(agent);
+			int num8 = MathF.Floor(this._width);
+			int num9 = num7 % num8;
+			int num10 = num7 / num8;
+			float f = Formation.InfantryInterval(this._unitSpacing) + Formation.GetDefaultUnitDiameter(false);
+			float f2 = Formation.InfantryDistance(this._unitSpacing) + Formation.GetDefaultUnitDiameter(false);
+			Vec3 v2 = Vec3.Side * ((float)((num9 + 1) / 2) * MathF.Pow(-1f, (float)(num9 + 1)) + (float)(num10 % 2) / 2f) * f;
+			Vec3 v3 = -Vec3.Forward * f2 * (float)num10;
+			Vec3 vec2 = v2 + v3;
+			WorldPosition origin2 = new WorldPosition(Mission.Current.Scene, this._cachedGlobalWorldFrame.ToGroundMatrixFrameMT().TransformToParent(vec2));
+			if (origin2.GetNavMeshMT() != UIntPtr.Zero)
+			{
+				return new WorldFrame?(new WorldFrame(this._cachedGlobalWorldFrame.Rotation, origin2));
+			}
+			return new WorldFrame?(agent.GetWorldFrame());
+		}
+
+		// Token: 0x060012B9 RID: 4793 RVA: 0x0003BC52 File Offset: 0x00039E52
+		private static float CalculateWeight(int capacity, int index)
+		{
+			return (float)(capacity - index) * 1f / (float)capacity * 0.5f;
+		}
+
+		// Token: 0x060012BA RID: 4794 RVA: 0x0003BC68 File Offset: 0x00039E68
+		public float? GetWeightOfNextSlot(BattleSideEnum side)
+		{
+			if (this._agents.Count < this._capacity)
+			{
+				return new float?(StrategicArea.CalculateWeight(this._capacity, this._agents.Count));
+			}
+			return null;
+		}
+
+		// Token: 0x060012BB RID: 4795 RVA: 0x0003BCAD File Offset: 0x00039EAD
+		public float GetWeightOfOccupiedSlot(Agent agent)
+		{
+			return StrategicArea.CalculateWeight(this._capacity, this._agents.IndexOf(agent));
+		}
+
+		// Token: 0x060012BC RID: 4796 RVA: 0x0003BCC6 File Offset: 0x00039EC6
+		public bool IsUsableBy(BattleSideEnum side)
+		{
+			return this._side == side || this._side == BattleSideEnum.None;
+		}
+
+		// Token: 0x060012BD RID: 4797 RVA: 0x0003BCDF File Offset: 0x00039EDF
+		float IDetachment.GetDetachmentWeight(BattleSideEnum side)
+		{
+			if (this._agents.Count < this._capacity)
+			{
+				return (float)(this._capacity - this._agents.Count) * 1f / (float)this._capacity;
+			}
+			return float.MinValue;
+		}
+
+		// Token: 0x060012BE RID: 4798 RVA: 0x0003BD1B File Offset: 0x00039F1B
+		void IDetachment.ResetEvaluation()
+		{
+			this._isEvaluated = false;
+		}
+
+		// Token: 0x060012BF RID: 4799 RVA: 0x0003BD24 File Offset: 0x00039F24
+		bool IDetachment.IsEvaluated()
+		{
+			return this._isEvaluated;
+		}
+
+		// Token: 0x060012C0 RID: 4800 RVA: 0x0003BD2C File Offset: 0x00039F2C
+		void IDetachment.SetAsEvaluated()
+		{
+			this._isEvaluated = true;
+		}
+
+		// Token: 0x060012C1 RID: 4801 RVA: 0x0003BD35 File Offset: 0x00039F35
+		float IDetachment.GetDetachmentWeightFromCache()
+		{
+			return this._cachedDetachmentWeight;
+		}
+
+		// Token: 0x060012C2 RID: 4802 RVA: 0x0003BD3D File Offset: 0x00039F3D
+		float IDetachment.ComputeAndCacheDetachmentWeight(BattleSideEnum side)
+		{
+			this._cachedDetachmentWeight = ((IDetachment)this).GetDetachmentWeight(side);
+			return this._cachedDetachmentWeight;
+		}
+
+		// Token: 0x04000495 RID: 1173
+		private List<Agent> _agents;
+
+		// Token: 0x04000496 RID: 1174
+		[EditableScriptComponentVariable(true, "")]
+		private float _width;
+
+		// Token: 0x04000497 RID: 1175
+		private int _unitSpacing;
+
+		// Token: 0x04000498 RID: 1176
+		private int _capacity;
+
+		// Token: 0x04000499 RID: 1177
+		private MBList<Formation> _userFormations;
+
+		// Token: 0x0400049A RID: 1178
+		private Dictionary<Formation, Formation> _simulationFormations;
+
+		// Token: 0x0400049B RID: 1179
+		[EditableScriptComponentVariable(true, "")]
+		private BattleSideEnum _side;
+
+		// Token: 0x0400049C RID: 1180
+		[EditableScriptComponentVariable(true, "")]
+		private float _depth = 1f;
+
+		// Token: 0x0400049D RID: 1181
+		[EditableScriptComponentVariable(true, "")]
+		private float _distanceToCheck = 10f;
+
+		// Token: 0x0400049E RID: 1182
+		[EditableScriptComponentVariable(true, "")]
+		private bool _ignoreHeight = true;
+
+		// Token: 0x0400049F RID: 1183
+		[EditableScriptComponentVariable(true, "")]
+		private bool _disableShimmy;
+
+		// Token: 0x040004A0 RID: 1184
+		private List<DestructableComponent> _nearbyDestructibleObjects = new List<DestructableComponent>();
+
+		// Token: 0x040004A1 RID: 1185
+		private bool _isActive;
+
+		// Token: 0x040004A2 RID: 1186
+		private float _lastShimmyTime;
+
+		// Token: 0x040004A3 RID: 1187
+		private float _lastShootTime;
+
+		// Token: 0x040004A4 RID: 1188
+		private StrategicArea.ShimmyDirection _shimmyDirection;
+
+		// Token: 0x040004A5 RID: 1189
+		private bool _doesFrameNeedUpdate = true;
+
+		// Token: 0x040004A6 RID: 1190
+		private readonly StrategicArea.StrategicAreaMutableTuple[] _strategicAreaSidesScoreTally = new StrategicArea.StrategicAreaMutableTuple[5];
+
+		// Token: 0x040004A7 RID: 1191
+		private Mat3 _cachedGlobalScaledRotation;
+
+		// Token: 0x040004A8 RID: 1192
+		private WorldFrame _cachedGlobalWorldFrame;
+
+		// Token: 0x040004A9 RID: 1193
+		private Vec3 _shimmyLocalPosition;
+
+		// Token: 0x040004AA RID: 1194
+		private bool _isEvaluated;
+
+		// Token: 0x040004AB RID: 1195
+		private float _cachedDetachmentWeight;
+
+		// Token: 0x0200048D RID: 1165
+		private class StrategicAreaMutableTuple
+		{
+			// Token: 0x060039C7 RID: 14791 RVA: 0x000EB860 File Offset: 0x000E9A60
+			public StrategicAreaMutableTuple(int rangedHitReceivedCount, int rangedHitScoredCount)
+			{
+				this.RangedHitReceivedCount = rangedHitReceivedCount;
+				this.RangedHitScoredCount = rangedHitScoredCount;
+			}
+
+			// Token: 0x04001AF2 RID: 6898
+			public int RangedHitReceivedCount;
+
+			// Token: 0x04001AF3 RID: 6899
+			public int RangedHitScoredCount;
+		}
+
+		// Token: 0x0200048E RID: 1166
+		private enum ShimmyDirection
+		{
+			// Token: 0x04001AF5 RID: 6901
+			Center,
+			// Token: 0x04001AF6 RID: 6902
+			Left,
+			// Token: 0x04001AF7 RID: 6903
+			Forward,
+			// Token: 0x04001AF8 RID: 6904
+			Right,
+			// Token: 0x04001AF9 RID: 6905
+			Back,
+			// Token: 0x04001AFA RID: 6906
+			NumDirections
+		}
+	}
+}

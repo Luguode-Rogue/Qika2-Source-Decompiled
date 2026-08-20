@@ -1,0 +1,96 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
+    <ProjectGuid>{251B0BEA-EA6A-4A60-BAB7-1372F1D0E9BC}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>TaleWorlds.PlatformService</RootNamespace>
+    <AssemblyName>TaleWorlds.PlatformService</AssemblyName>
+    <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
+    <TargetFrameworkIdentifier>.NETStandard</TargetFrameworkIdentifier>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x64' ">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <NoStdLib>true</NoStdLib>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <NoStdLib>true</NoStdLib>
+  </PropertyGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <AppDesigner Include="Properties\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="FriendListService.cs" />
+    <Compile Include="FriendListServiceType.cs" />
+    <Compile Include="IFriendListService.cs" />
+    <Compile Include="IPlatformInvitationServices.cs" />
+    <Compile Include="IPlatformServices.cs" />
+    <Compile Include="ISessionService.cs" />
+    <Compile Include="NullPlatformServices.cs" />
+    <Compile Include="Permission.cs" />
+    <Compile Include="PermissionChanged.cs" />
+    <Compile Include="PermissionResult.cs" />
+    <Compile Include="PermissionResults.cs" />
+    <Compile Include="PlatformInviteResponse.cs" />
+    <Compile Include="PlatformServices.cs" />
+    <Compile Include="Privilege.cs" />
+    <Compile Include="PrivilegeResult.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="SessionInvitationType.cs" />
+    <Compile Include="TestFriendListService.cs" />
+    <Compile Include="TestPlatformServices.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\netstandard\netstandard.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e995}</Project>
+      <Name>netstandard</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.AchievementSystem\TaleWorlds.AchievementSystem.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e996}</Project>
+      <Name>TaleWorlds.AchievementSystem</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.ActivitySystem\TaleWorlds.ActivitySystem.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e997}</Project>
+      <Name>TaleWorlds.ActivitySystem</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Diamond.AccessProvider.Test\TaleWorlds.Diamond.AccessProvider.Test.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e99f}</Project>
+      <Name>TaleWorlds.Diamond.AccessProvider.Test</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Diamond\TaleWorlds.Diamond.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9a0}</Project>
+      <Name>TaleWorlds.Diamond</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Library\TaleWorlds.Library.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ac}</Project>
+      <Name>TaleWorlds.Library</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Localization\TaleWorlds.Localization.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ae}</Project>
+      <Name>TaleWorlds.Localization</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.PlayerServices\TaleWorlds.PlayerServices.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9c0}</Project>
+      <Name>TaleWorlds.PlayerServices</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

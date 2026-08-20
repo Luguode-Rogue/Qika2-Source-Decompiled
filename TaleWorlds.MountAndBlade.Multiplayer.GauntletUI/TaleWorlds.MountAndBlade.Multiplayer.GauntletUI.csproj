@@ -1,0 +1,145 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
+    <ProjectGuid>{251B0BEA-EA6A-4A60-BAB7-1372F1D0E9CE}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>TaleWorlds.MountAndBlade.Multiplayer.GauntletUI</RootNamespace>
+    <AssemblyName>TaleWorlds.MountAndBlade.Multiplayer.GauntletUI</AssemblyName>
+    <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
+    <TargetFrameworkIdentifier>.NETStandard</TargetFrameworkIdentifier>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x64' ">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <NoStdLib>true</NoStdLib>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <NoStdLib>true</NoStdLib>
+  </PropertyGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <AppDesigner Include="Properties\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="LobbyPracticeStateGauntletScreen.cs" />
+    <Compile Include="Mission\MissionGauntletAdminPanel.cs" />
+    <Compile Include="Mission\MissionGauntletClassLoadout.cs" />
+    <Compile Include="Mission\MissionGauntletCultureSelection.cs" />
+    <Compile Include="Mission\MissionGauntletDeathCard.cs" />
+    <Compile Include="Mission\MissionGauntletDuelUI.cs" />
+    <Compile Include="Mission\MissionGauntletEndOfBattle.cs" />
+    <Compile Include="Mission\MissionGauntletEndOfRoundUIHandler.cs" />
+    <Compile Include="Mission\MissionGauntletKillNotificationUIHandler.cs" />
+    <Compile Include="Mission\MissionGauntletMultiplayerCheatView.cs" />
+    <Compile Include="Mission\MissionGauntletMultiplayerEscapeMenu.cs" />
+    <Compile Include="Mission\MissionGauntletMultiplayerHUDExtension.cs" />
+    <Compile Include="Mission\MissionGauntletMultiplayerMarkerUIHandler.cs" />
+    <Compile Include="Mission\MissionGauntletMultiplayerOrderUIHandler.cs" />
+    <Compile Include="Mission\MissionGauntletMultiplayerPracticeEscapeMenu.cs" />
+    <Compile Include="Mission\MissionGauntletMultiplayerScoreboard.cs" />
+    <Compile Include="Mission\MissionGauntletPollingProgress.cs" />
+    <Compile Include="Mission\MissionGauntletServerStatus.cs" />
+    <Compile Include="Mission\MissionGauntletTeamSelection.cs" />
+    <Compile Include="Mission\MissionGauntletVoiceChat.cs" />
+    <Compile Include="MultiplayerAdminInformationScreen.cs" />
+    <Compile Include="MultiplayerGauntletGameNotification.cs" />
+    <Compile Include="MultiplayerGauntletUISubModule.cs" />
+    <Compile Include="MultiplayerIntermissionScreen.cs" />
+    <Compile Include="MultiplayerLobbyGauntletScreen.cs" />
+    <Compile Include="MultiplayerReportPlayerScreen.cs" />
+    <Compile Include="MultiplayerSceneNotificationContextProvider.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\netstandard\netstandard.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e995}</Project>
+      <Name>netstandard</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Core\TaleWorlds.Core.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e99a}</Project>
+      <Name>TaleWorlds.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Engine.GauntletUI\TaleWorlds.Engine.GauntletUI.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9a5}</Project>
+      <Name>TaleWorlds.Engine.GauntletUI</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Engine\TaleWorlds.Engine.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9a4}</Project>
+      <Name>TaleWorlds.Engine</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.InputSystem\TaleWorlds.InputSystem.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ab}</Project>
+      <Name>TaleWorlds.InputSystem</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Library\TaleWorlds.Library.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ac}</Project>
+      <Name>TaleWorlds.Library</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Localization\TaleWorlds.Localization.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ae}</Project>
+      <Name>TaleWorlds.Localization</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.MountAndBlade.Diamond\TaleWorlds.MountAndBlade.Diamond.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9b1}</Project>
+      <Name>TaleWorlds.MountAndBlade.Diamond</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.MountAndBlade.GauntletUI\TaleWorlds.MountAndBlade.GauntletUI.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9d3}</Project>
+      <Name>TaleWorlds.MountAndBlade.GauntletUI</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.MountAndBlade.Multiplayer.2\TaleWorlds.MountAndBlade.Multiplayer.2.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ca}</Project>
+      <Name>TaleWorlds.MountAndBlade.Multiplayer</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.MountAndBlade.Multiplayer.ViewModelCollection\TaleWorlds.MountAndBlade.Multiplayer.ViewModelCollection.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9d0}</Project>
+      <Name>TaleWorlds.MountAndBlade.Multiplayer.ViewModelCollection</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.MountAndBlade.Multiplayer.View\TaleWorlds.MountAndBlade.Multiplayer.View.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9cf}</Project>
+      <Name>TaleWorlds.MountAndBlade.Multiplayer.View</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.MountAndBlade.ViewModelCollection\TaleWorlds.MountAndBlade.ViewModelCollection.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9b8}</Project>
+      <Name>TaleWorlds.MountAndBlade.ViewModelCollection</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.MountAndBlade.View\TaleWorlds.MountAndBlade.View.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9d5}</Project>
+      <Name>TaleWorlds.MountAndBlade.View</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.MountAndBlade\TaleWorlds.MountAndBlade.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9b2}</Project>
+      <Name>TaleWorlds.MountAndBlade</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.PlayerServices\TaleWorlds.PlayerServices.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9c0}</Project>
+      <Name>TaleWorlds.PlayerServices</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.ScreenSystem\TaleWorlds.ScreenSystem.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9c3}</Project>
+      <Name>TaleWorlds.ScreenSystem</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.TwoDimension\TaleWorlds.TwoDimension.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9c6}</Project>
+      <Name>TaleWorlds.TwoDimension</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

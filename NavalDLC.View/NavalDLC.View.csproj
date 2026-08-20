@@ -1,0 +1,195 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x64</Platform>
+    <ProjectGuid>{251B0BEA-EA6A-4A60-BAB7-1372F1D0E9DB}</ProjectGuid>
+    <OutputType>Library</OutputType>
+    <RootNamespace>NavalDLC.View</RootNamespace>
+    <AssemblyName>NavalDLC.View</AssemblyName>
+    <TargetFrameworkVersion>v2.0</TargetFrameworkVersion>
+    <TargetFrameworkIdentifier>.NETStandard</TargetFrameworkIdentifier>
+    <FileAlignment>512</FileAlignment>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x64' ">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <NoStdLib>true</NoStdLib>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' ">
+    <PlatformTarget>x64</PlatformTarget>
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+    <ErrorReport>prompt</ErrorReport>
+    <WarningLevel>4</WarningLevel>
+    <NoStdLib>true</NoStdLib>
+  </PropertyGroup>
+  <ItemGroup />
+  <ItemGroup>
+    <AppDesigner Include="Properties\" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="AdvancedStartOptions\NavalDLCStartOptionsProvider.cs" />
+    <Compile Include="Cinematic\PopupSceneShipController.cs" />
+    <Compile Include="GameMenus\NavalMenuTroopSelectionView.cs" />
+    <Compile Include="GameMenus\NavalMenuViewContext.cs" />
+    <Compile Include="Map\Managers\AnchorVisualManager.cs" />
+    <Compile Include="Map\Managers\NavalMobilePartyVisualManager.cs" />
+    <Compile Include="Map\Managers\StormVisualManager.cs" />
+    <Compile Include="Map\NavalMapAnchorTrackerView.cs" />
+    <Compile Include="Map\NavalMapScreen.cs" />
+    <Compile Include="Map\Navigation\ManageFleetNavigationElement.cs" />
+    <Compile Include="Map\Navigation\NavalMapNavigationHandler.cs" />
+    <Compile Include="Map\Visuals\AnchorVisual.cs" />
+    <Compile Include="Map\Visuals\NavalMobilePartyVisual.cs" />
+    <Compile Include="Map\Visuals\StormVisual.cs" />
+    <Compile Include="Missions\NavalMissionNameMarkerProvider.cs" />
+    <Compile Include="Missions\NavalStorylineCaptivityMissionNameMarkerProvider.cs" />
+    <Compile Include="MissionViews\BlockedEstuaryView.cs" />
+    <Compile Include="MissionViews\FloatingFortressView.cs" />
+    <Compile Include="MissionViews\MissionShipControlView.cs" />
+    <Compile Include="MissionViews\NavalDeploymentMissionView.cs" />
+    <Compile Include="MissionViews\NavalFinalConversationMissionView.cs" />
+    <Compile Include="MissionViews\NavalMissionCaptureShipView.cs" />
+    <Compile Include="MissionViews\NavalMissionDeploymentBoundaryMarker.cs" />
+    <Compile Include="MissionViews\NavalMissionOrderUIHandler.cs" />
+    <Compile Include="MissionViews\NavalMissionPrepareView.cs" />
+    <Compile Include="MissionViews\NavalMissionShipHighlightView.cs" />
+    <Compile Include="MissionViews\NavalMissionShipMarkerUIHandler.cs" />
+    <Compile Include="MissionViews\NavalOrderOfBattleView.cs" />
+    <Compile Include="MissionViews\NavalShipTargetSelectionHandler.cs" />
+    <Compile Include="MissionViews\NavalStorylineAlleyFightCinematicView.cs" />
+    <Compile Include="MissionViews\NavalStorylinePirateBattleMissionView.cs" />
+    <Compile Include="MissionViews\Order\NavalOrderFlag.cs" />
+    <Compile Include="MissionViews\Order\NavalOrderTroopPlacer.cs" />
+    <Compile Include="MissionViews\Storyline\HelpingAnAllyMissionView.cs" />
+    <Compile Include="MissionViews\Storyline\NavalCaptivityBattleMissionView.cs" />
+    <Compile Include="MissionViews\Storyline\Quest5SetPieceBattleBossFightCameraView.cs" />
+    <Compile Include="MissionViews\Storyline\Quest5SetPieceBattleInteriorConversationCameraView.cs" />
+    <Compile Include="MissionViews\Storyline\Quest5SetPieceBattleMissionView.cs" />
+    <Compile Include="MissionViews\WoundedBeastView.cs" />
+    <Compile Include="MusicNavalBattleMissionView.cs" />
+    <Compile Include="NavalAmbientShoutsView.cs" />
+    <Compile Include="NavalDLCViewCheats.cs" />
+    <Compile Include="NavalDLCViewHelpers.cs" />
+    <Compile Include="NavalDLCViewSubModule.cs" />
+    <Compile Include="NavalMapSceneWrapper.cs" />
+    <Compile Include="NavalMissionScreen.cs" />
+    <Compile Include="NavalShipsPreloadView.cs" />
+    <Compile Include="NavalViewExtensions.cs" />
+    <Compile Include="NavalViews.cs" />
+    <Compile Include="Overlay\NavalGameMenuOverlayProvider.cs" />
+    <Compile Include="Permissions\NavalPermissionsSystem.cs" />
+    <Compile Include="PirateSpawnPoint.cs" />
+    <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="TaleWorlds\MountAndBlade\View\NavalViewCreator.cs" />
+    <Compile Include="VisualOrders\NavalRaidVisualOrderProvider.cs" />
+    <Compile Include="VisualOrders\NavalShipVisualOrderProvider.cs" />
+    <Compile Include="VisualOrders\NavalTroopVisualOrderProvider.cs" />
+    <Compile Include="VisualOrders\Orders\NavalChargeVisualOrder.cs" />
+    <Compile Include="VisualOrders\Orders\NavalMovementOrder.cs" />
+    <Compile Include="VisualOrders\Orders\NavalSkirmishOrder.cs" />
+    <Compile Include="VisualOrders\Orders\NavalToggleVisualOrder.cs" />
+    <Compile Include="VisualOrders\Orders\TroopOrders\NavalTroopDefendShipOrder.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\NavalDLC.ViewModelCollection\NavalDLC.ViewModelCollection.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9dc}</Project>
+      <Name>NavalDLC.ViewModelCollection</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\NavalDLC\NavalDLC.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9d7}</Project>
+      <Name>NavalDLC</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\netstandard\netstandard.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e995}</Project>
+      <Name>netstandard</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\SandBox.ViewModelCollection\SandBox.ViewModelCollection.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9e2}</Project>
+      <Name>SandBox.ViewModelCollection</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\SandBox.View\SandBox.View.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9e1}</Project>
+      <Name>SandBox.View</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\SandBox\SandBox.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9dd}</Project>
+      <Name>SandBox</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\StoryMode\StoryMode.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9e3}</Project>
+      <Name>StoryMode</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.CampaignSystem.ViewModelCollection\TaleWorlds.CampaignSystem.ViewModelCollection.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e999}</Project>
+      <Name>TaleWorlds.CampaignSystem.ViewModelCollection</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.CampaignSystem\TaleWorlds.CampaignSystem.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e998}</Project>
+      <Name>TaleWorlds.CampaignSystem</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Core.ViewModelCollection\TaleWorlds.Core.ViewModelCollection.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e99b}</Project>
+      <Name>TaleWorlds.Core.ViewModelCollection</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Core\TaleWorlds.Core.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e99a}</Project>
+      <Name>TaleWorlds.Core</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.DotNet\TaleWorlds.DotNet.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9a2}</Project>
+      <Name>TaleWorlds.DotNet</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Engine\TaleWorlds.Engine.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9a4}</Project>
+      <Name>TaleWorlds.Engine</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.InputSystem\TaleWorlds.InputSystem.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ab}</Project>
+      <Name>TaleWorlds.InputSystem</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Library\TaleWorlds.Library.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ac}</Project>
+      <Name>TaleWorlds.Library</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.Localization\TaleWorlds.Localization.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9ae}</Project>
+      <Name>TaleWorlds.Localization</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.MountAndBlade.ViewModelCollection\TaleWorlds.MountAndBlade.ViewModelCollection.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9b8}</Project>
+      <Name>TaleWorlds.MountAndBlade.ViewModelCollection</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.MountAndBlade.View\TaleWorlds.MountAndBlade.View.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9d5}</Project>
+      <Name>TaleWorlds.MountAndBlade.View</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.MountAndBlade\TaleWorlds.MountAndBlade.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9b2}</Project>
+      <Name>TaleWorlds.MountAndBlade</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.ObjectSystem\TaleWorlds.ObjectSystem.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9bb}</Project>
+      <Name>TaleWorlds.ObjectSystem</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.PSAI\TaleWorlds.PSAI.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9c1}</Project>
+      <Name>TaleWorlds.PSAI</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\TaleWorlds.ScreenSystem\TaleWorlds.ScreenSystem.csproj">
+      <Project>{251b0bea-ea6a-4a60-bab7-1372f1d0e9c3}</Project>
+      <Name>TaleWorlds.ScreenSystem</Name>
+    </ProjectReference>
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
